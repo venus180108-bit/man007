@@ -87,6 +87,13 @@ class JsonStore:
     def get_task(self, task_id: str) -> TaskRecord:
         return TaskRecord(**self._read_json(self.task_file(task_id)))
 
+    def list_tasks(self) -> list[TaskRecord]:
+        records: list[TaskRecord] = []
+        for task_file in self.base_tasks_dir.glob("*.json"):
+            records.append(TaskRecord(**self._read_json(task_file)))
+        records.sort(key=lambda item: item.updated_at, reverse=True)
+        return records
+
     def save_task(self, task: TaskRecord) -> TaskRecord:
         task.updated_at = self._now()
         with self.lock:

@@ -62,6 +62,10 @@ Project Artifacts + Task State
 - 汇总项目级别的 clips、封面、QC、发布目录信息
 - 输出 `project_summary.json` 与 `project_summary.md`
 
+### Dashboard API
+- 提供 `/api/dashboard/summary` 汇总全局项目、任务、clip、封面统计
+- 提供 `/api/dashboard/projects` 和 `/api/dashboard/tasks` 供前端看板直接读取
+
 ## 为什么这样拆
 
 ### 1. 可替换

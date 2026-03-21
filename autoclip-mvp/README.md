@@ -16,6 +16,10 @@
 
 ### API
 - `GET /health`
+- `GET /health`
+- `GET /api/dashboard/summary`
+- `GET /api/dashboard/projects`
+- `GET /api/dashboard/tasks`
 - `GET /api/projects`
 - `GET /api/projects/{project_id}`
 - `POST /api/projects`：用本地视频路径创建项目
@@ -151,6 +155,18 @@ curl -X POST http://127.0.0.1:8000/api/projects/<project_id>/run \
 
 ```bash
 curl http://127.0.0.1:8000/api/tasks/<task_id>
+```
+
+### 4.4 查看总看板汇总
+
+```bash
+curl http://127.0.0.1:8000/api/dashboard/summary
+```
+
+### 4.5 查看最近项目列表
+
+```bash
+curl http://127.0.0.1:8000/api/dashboard/projects?limit=20
 ```
 
 ---

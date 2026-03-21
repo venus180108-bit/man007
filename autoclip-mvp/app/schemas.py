@@ -62,3 +62,46 @@ class HealthResponse(BaseModel):
     service: str = "autoclip-mvp"
     llm_configured: bool
     comfyui_configured: bool
+
+
+class DashboardProjectItem(BaseModel):
+    id: str
+    title: str
+    status: ProjectStatus
+    created_at: str
+    updated_at: str
+    source_video_path: str
+    target_platforms: list[str]
+    clip_count: int = 0
+    exported_clips: int = 0
+    covers_generated: int = 0
+    qc_passed: int = 0
+    qc_total: int = 0
+    publish_dir: str | None = None
+    last_error: str | None = None
+
+
+class DashboardTaskItem(BaseModel):
+    id: str
+    project_id: str
+    status: TaskStatus
+    current_step: str
+    updated_at: str
+    created_at: str
+    log_count: int = 0
+    last_log: str | None = None
+
+
+class DashboardSummaryResponse(BaseModel):
+    ok: bool = True
+    service: str = "autoclip-mvp"
+    llm_configured: bool
+    comfyui_configured: bool
+    total_projects: int
+    total_tasks: int
+    status_counts: dict[str, int]
+    total_clips_planned: int = 0
+    total_clips_exported: int = 0
+    total_covers_generated: int = 0
+    recent_projects: list[DashboardProjectItem] = Field(default_factory=list)
+    recent_tasks: list[DashboardTaskItem] = Field(default_factory=list)
