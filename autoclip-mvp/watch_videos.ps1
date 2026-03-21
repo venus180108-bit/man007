@@ -9,7 +9,8 @@ param(
   [string]$ClipStyle = 'talking-head',
   [string]$TargetPlatforms = 'douyin,xiaohongshu,wechat_video',
   [bool]$ArchiveAfterSuccess = $true,
-  [bool]$MoveFailedToFailedDir = $false
+  [bool]$MoveFailedToFailedDir = $false,
+  [int]$MaxRetryCount = 3
 )
 
 $ErrorActionPreference = 'Stop'
@@ -18,6 +19,7 @@ $ErrorActionPreference = 'Stop'
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $stateDir = Join-Path $scriptDir 'data'
 $statePath = Join-Path $stateDir 'watcher-state.json'
+$indexPath = Join-Path $stateDir 'video-index.json'
 $logPath = Join-Path $stateDir 'watcher.log'
 $pythonExe = Join-Path $scriptDir '.venv\Scripts\python.exe'
 $processedDir = Join-Path $WatchDir 'processed'
@@ -45,6 +47,33 @@ function Load-State {
 
 function Save-State($state) {
   $state | ConvertTo-Json -Depth 10 | Set-Content -Path $statePath -Encoding UTF8
+}
+
+function Load-Index {
+  if (Test-Path $indexPath) {
+    $raw = Get-Content $indexPath -Raw -Encoding UTF8
+    if ($raw) {
+      $obj = $raw | ConvertFrom-Json -AsHashtable
+      if ($obj.entries) { return $obj }
+    }
+  }
+  return @{ entries = @() }
+}
+
+function Save-Index($index) {
+  $index | ConvertTo-Json -Depth 10 | Set-Content -Path $indexPath -Encoding UTF8
+}
+
+function Update-Index([hashtable]$entry) {
+  $index = Load-Index
+  $entries = @($index.entries)
+  $existing = $entries | Where-Object { $_.source_path -eq $entry.source_path }
+  if ($existing) {
+    $entries = @($entries | Where-Object { $_.source_path -ne $entry.source_path })
+  }
+  $entries += $entry
+  $index.entries = @($entries | Sort-Object updated_at -Descending)
+  Save-Index $index
 }
 
 function Test-Api {
@@ -163,8 +192,16 @@ while ((Get-Date) -lt $deadline) {
       if ($known -and $known.fingerprint -eq $fingerprint -and $known.status -eq 'completed') {
         continue
       }
+      $retryCount = 0
+      if ($known -and $known.retry_count) {
+        $retryCount = [int]$known.retry_count
+      }
+      if ($known -and $known.fingerprint -eq $fingerprint -and $known.status -eq 'failed' -and $retryCount -ge $MaxRetryCount) {
+        Write-Log "Skip failed video after max retries: $($file.FullName) retries=$retryCount"
+        continue
+      }
 
-      Write-Log "Processing: $($file.FullName)"
+      Write-Log "Processing: $($file.FullName) retry=$retryCount"
       $project = Upload-Project -filePath $file.FullName
       $task = Start-Run -projectId $project.id
       $state.processed[$key] = @{
@@ -172,6 +209,7 @@ while ((Get-Date) -lt $deadline) {
         status = 'running'
         project_id = $project.id
         task_id = $task.id
+        retry_count = $retryCount
         updated_at = (Get-Date).ToString('s')
       }
       Save-State $state
@@ -183,16 +221,28 @@ while ((Get-Date) -lt $deadline) {
 
       $success = [string]$taskState.status -eq 'completed'
       $archivedPath = Archive-SourceFile -sourcePath $file.FullName -success:$success
+      $finalRetryCount = if ($success) { $retryCount } else { $retryCount + 1 }
       $state.processed[$key] = @{
         fingerprint = $fingerprint
         status = [string]$taskState.status
         project_id = $project.id
         task_id = $task.id
+        retry_count = $finalRetryCount
         updated_at = (Get-Date).ToString('s')
         archived_path = $archivedPath
       }
       Save-State $state
-      Write-Log "Finished: $($file.Name) status=$($taskState.status) task=$($task.id) archived=$archivedPath"
+      Update-Index @{
+        source_path = $key
+        archived_path = $archivedPath
+        status = [string]$taskState.status
+        retry_count = $finalRetryCount
+        project_id = $project.id
+        task_id = $task.id
+        publish_dir = (Join-Path $scriptDir ("data\projects\{0}\publish" -f $project.id))
+        updated_at = (Get-Date).ToString('s')
+      }
+      Write-Log "Finished: $($file.Name) status=$($taskState.status) task=$($task.id) archived=$archivedPath retries=$finalRetryCount"
     }
   } catch {
     Write-Log "Watcher error: $($_.Exception.Message)"

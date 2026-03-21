@@ -54,6 +54,7 @@
 - `publish/<platform>/clip_01/*`
 - `reports/qc_report.json`
 - `data/watcher-state.json`
+- `data/video-index.json`
 - `D:\视频\processed\*`（watcher 自动归档）
 
 ---
