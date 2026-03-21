@@ -32,6 +32,7 @@
 - `VisualAgent`：给 ComfyUI 提交封面任务 / 生成封面提示词
 - `MetadataAgent`：自动生成标题候选、描述、hashtags、封面文案
 - `QCAgent`：检查视频与字幕产物是否完整
+- `ExportAgent`：自动整理发布目录，按 clip 和平台打包成片、字幕、标题和描述
 
 ---
 
@@ -49,6 +50,8 @@
 - `clips/clips_manifest.json`
 - `visuals/cover_jobs.json`
 - `artifacts/publish_package.json`
+- `publish/clip_01/*`
+- `publish/<platform>/clip_01/*`
 - `reports/qc_report.json`
 
 ---

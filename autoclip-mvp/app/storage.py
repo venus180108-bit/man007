@@ -40,7 +40,7 @@ class JsonStore:
         record = ProjectRecord(**payload.model_dump())
         with self.lock:
             project_dir = self.project_dir(record.id)
-            for folder in ["input", "artifacts", "transcripts", "clips", "visuals", "reports"]:
+            for folder in ["input", "artifacts", "transcripts", "clips", "visuals", "publish", "reports"]:
                 (project_dir / folder).mkdir(parents=True, exist_ok=True)
             self._write_json(self.project_file(record.id), record.model_dump())
         return record

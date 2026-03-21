@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from .agents import ClipPlannerAgent, EditorAgent, IngestAgent, MetadataAgent, QCAgent, StoryAgent, TranscriptAgent, VisualAgent
+from .agents import ClipPlannerAgent, EditorAgent, ExportAgent, IngestAgent, MetadataAgent, QCAgent, StoryAgent, TranscriptAgent, VisualAgent
 from .agents.base import AgentContext
 from .config import Settings
 from .storage import JsonStore
@@ -22,6 +22,7 @@ class PipelineOrchestrator:
             VisualAgent(),
             MetadataAgent(),
             QCAgent(),
+            ExportAgent(),
         ]
 
     def run_task(self, task_id: str, project_id: str, run_config: dict[str, Any]) -> None:

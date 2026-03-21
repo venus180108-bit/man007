@@ -9,7 +9,7 @@ API / Scheduler
     ↓
 Pipeline Orchestrator
     ↓
-[Ingest] -> [Transcript] -> [Story] -> [Planner] -> [Editor] -> [Visual] -> [Metadata] -> [QC]
+[Ingest] -> [Transcript] -> [Story] -> [Planner] -> [Editor] -> [Visual] -> [Metadata] -> [QC] -> [Export]
     ↓
 Project Artifacts + Task State
 ```
@@ -51,6 +51,11 @@ Project Artifacts + Task State
 ### QCAgent
 - 检查片段文件是否存在、是否过短
 - 输出 `qc_report.json`
+
+### ExportAgent
+- 把成片、字幕、标题、描述、hashtags 打包到 `publish/`
+- 同时按平台复制一份到 `publish/<platform>/`
+- 输出 `export_manifest.json`
 
 ## 为什么这样拆
 
