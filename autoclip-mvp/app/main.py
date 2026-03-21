@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import shutil
 from pathlib import Path
+from uuid import uuid4
 
 from fastapi import BackgroundTasks, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
@@ -72,7 +73,9 @@ def upload_project(
 ) -> ProjectRecord:
     temp_dir = settings.temp_dir / "uploads"
     temp_dir.mkdir(parents=True, exist_ok=True)
-    temp_video = temp_dir / video.filename
+    original_name = Path(video.filename or "upload.bin")
+    safe_name = f"{uuid4().hex}{original_name.suffix or '.bin'}"
+    temp_video = temp_dir / safe_name
     with temp_video.open("wb") as buffer:
         shutil.copyfileobj(video.file, buffer)
 
