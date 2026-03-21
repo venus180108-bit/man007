@@ -30,6 +30,7 @@
 - `ClipPlannerAgent`：生成 clip plan
 - `EditorAgent`：调用 FFmpeg 裁切短视频片段 + 对应字幕
 - `VisualAgent`：给 ComfyUI 提交封面任务 / 生成封面提示词
+- `MetadataAgent`：自动生成标题候选、描述、hashtags、封面文案
 - `QCAgent`：检查视频与字幕产物是否完整
 
 ---
@@ -47,6 +48,7 @@
 - `clips/clip_01.srt`
 - `clips/clips_manifest.json`
 - `visuals/cover_jobs.json`
+- `artifacts/publish_package.json`
 - `reports/qc_report.json`
 
 ---

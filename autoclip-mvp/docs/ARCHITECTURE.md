@@ -9,7 +9,7 @@ API / Scheduler
     ↓
 Pipeline Orchestrator
     ↓
-[Ingest] -> [Transcript] -> [Story] -> [Planner] -> [Editor] -> [Visual] -> [QC]
+[Ingest] -> [Transcript] -> [Story] -> [Planner] -> [Editor] -> [Visual] -> [Metadata] -> [QC]
     ↓
 Project Artifacts + Task State
 ```
@@ -42,6 +42,11 @@ Project Artifacts + Task State
 - 为每条 clip 生成封面 prompt
 - 提交 ComfyUI 工作流
 - 输出 `cover_jobs.json`
+
+### MetadataAgent
+- 基于 story + clips 生成发布素材包
+- 自动输出标题候选、描述、hashtags、封面文案
+- 输出 `publish_package.json`
 
 ### QCAgent
 - 检查片段文件是否存在、是否过短

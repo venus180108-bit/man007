@@ -77,6 +77,32 @@ class LLMService:
             "negative_prompt": "blurry, watermark, low quality",
         }
 
+    def build_publish_package(
+        self,
+        project_title: str,
+        story: dict[str, Any],
+        clips: list[dict[str, Any]],
+        target_platforms: list[str],
+    ) -> dict[str, Any]:
+        if not self.available:
+            return self._fallback_publish_package(project_title, story, clips, target_platforms)
+
+        prompt = (
+            "你是短视频运营 agent。请根据项目主题和 clip 列表输出 JSON，字段: clips。"
+            "每个 clip 需要包含 clip_index, title_options(数组), description, hashtags(数组), cover_text。"
+            "不要输出 markdown。"
+        )
+        user_content = {
+            "project_title": project_title,
+            "story": story,
+            "target_platforms": target_platforms,
+            "clips": clips,
+        }
+        response = self._chat_json(prompt, user_content)
+        if response and isinstance(response.get("clips"), list):
+            return response
+        return self._fallback_publish_package(project_title, story, clips, target_platforms)
+
     def _chat_json(self, system_prompt: str, payload: dict[str, Any]) -> dict[str, Any] | None:
         try:
             response = requests.post(
@@ -128,17 +154,21 @@ class LLMService:
         if not transcript_segments:
             return {"clips": []}
 
+        total_segments = len(transcript_segments)
+        clip_count = max(1, min(clip_count, total_segments))
+        base_size = total_segments // clip_count
+        remainder = total_segments % clip_count
+
         clips = []
         cursor = 0
-        total = len(transcript_segments)
-        while len(clips) < clip_count and cursor < total:
-            start = transcript_segments[cursor]["start"]
-            end = start
-            chunk: list[dict[str, Any]] = []
-            while cursor < total and end - start < target_seconds:
-                chunk.append(transcript_segments[cursor])
-                end = transcript_segments[cursor]["end"]
-                cursor += 1
+        for index in range(clip_count):
+            chunk_size = base_size + (1 if index < remainder else 0)
+            chunk = transcript_segments[cursor : cursor + chunk_size]
+            if not chunk:
+                continue
+            cursor += chunk_size
+            start = chunk[0]["start"]
+            end = chunk[-1]["end"]
             text = " ".join(item["text"] for item in chunk).strip()
             clips.append(
                 {
@@ -148,7 +178,34 @@ class LLMService:
                     "start": start,
                     "end": end,
                     "hook": (story.get("hooks") or ["前 3 秒直接说重点"])[0],
-                    "platform_notes": "适合 9:16 竖屏，开头加标题字卡。",
+                    "platform_notes": f"适合 9:16 竖屏，建议时长约 {max(1, int(end - start))} 秒，开头加标题字卡。",
                 }
             )
         return {"clips": clips}
+
+    def _fallback_publish_package(
+        self,
+        project_title: str,
+        story: dict[str, Any],
+        clips: list[dict[str, Any]],
+        target_platforms: list[str],
+    ) -> dict[str, Any]:
+        hooks = story.get("hooks") or ["先给结论，再展开过程。"]
+        summary = story.get("summary") or project_title
+        package = []
+        for index, clip in enumerate(clips, start=1):
+            base_title = clip.get("title") or f"片段 {index}"
+            package.append(
+                {
+                    "clip_index": index,
+                    "title_options": [
+                        base_title,
+                        f"{project_title}｜{base_title}",
+                        f"{base_title}（第{index}条）",
+                    ],
+                    "description": f"{summary}\n\n亮点：{clip.get('summary') or base_title}\n行动建议：{story.get('cta') or '关注我，继续看后续内容。'}",
+                    "hashtags": ["#自动化", "#AI", "#短视频", *[f"#{item}" for item in target_platforms[:2]]],
+                    "cover_text": shorten(base_title, width=18, placeholder="..."),
+                }
+            )
+        return {"clips": package}

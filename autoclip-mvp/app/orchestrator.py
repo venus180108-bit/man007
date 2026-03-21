@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from .agents import ClipPlannerAgent, EditorAgent, IngestAgent, QCAgent, StoryAgent, TranscriptAgent, VisualAgent
+from .agents import ClipPlannerAgent, EditorAgent, IngestAgent, MetadataAgent, QCAgent, StoryAgent, TranscriptAgent, VisualAgent
 from .agents.base import AgentContext
 from .config import Settings
 from .storage import JsonStore
@@ -20,6 +20,7 @@ class PipelineOrchestrator:
             ClipPlannerAgent(),
             EditorAgent(),
             VisualAgent(),
+            MetadataAgent(),
             QCAgent(),
         ]
 

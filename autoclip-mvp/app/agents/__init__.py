@@ -1,5 +1,6 @@
 from .editor import EditorAgent
 from .ingest import IngestAgent
+from .metadata import MetadataAgent
 from .planner import ClipPlannerAgent
 from .qc import QCAgent
 from .story import StoryAgent
@@ -13,5 +14,6 @@ __all__ = [
     "ClipPlannerAgent",
     "EditorAgent",
     "VisualAgent",
+    "MetadataAgent",
     "QCAgent",
 ]
