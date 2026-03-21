@@ -40,6 +40,20 @@ class ComfyUIService:
         )
         return self.queue_prompt(workflow)
 
+    def fetch_history(self, prompt_id: str) -> dict[str, Any]:
+        response = requests.get(f"{self.base_url}/history/{prompt_id}", timeout=30)
+        response.raise_for_status()
+        return response.json()
+
+    def extract_output_files(self, history_payload: dict[str, Any]) -> list[dict[str, Any]]:
+        results: list[dict[str, Any]] = []
+        for _prompt_id, payload in history_payload.items():
+            outputs = payload.get("outputs", {})
+            for node_id, node_output in outputs.items():
+                for image in node_output.get("images", []):
+                    results.append({"node_id": node_id, **image})
+        return results
+
     def _replace(self, value: Any, variables: dict[str, Any]) -> Any:
         if isinstance(value, dict):
             return {key: self._replace(inner, variables) for key, inner in value.items()}

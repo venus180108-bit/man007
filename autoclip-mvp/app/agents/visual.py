@@ -30,6 +30,9 @@ class VisualAgent(BaseAgent):
                         negative_prompt=prompts["negative_prompt"],
                     )
                     cover_job["comfyui"] = result
+                    prompt_id = result.get("prompt_id")
+                    if prompt_id:
+                        cover_job["history_hint"] = f"GET /history/{prompt_id} on ComfyUI"
                 except Exception as exc:
                     cover_job["error"] = str(exc)
             cover_jobs.append(cover_job)

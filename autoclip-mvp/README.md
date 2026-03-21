@@ -53,13 +53,26 @@
 
 ## 3. 快速开始
 
-### 3.1 安装依赖
+### 3.1 一键初始化（Windows PowerShell）
+
+```powershell
+.\bootstrap.ps1
+```
+
+它会自动：
+- 检查 / 安装 Python 3.11
+- 检查 / 安装 FFmpeg
+- 创建 `.venv`
+- 安装 `requirements.txt`
+- 生成 `.env`
+
+### 3.2 手动安装依赖
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 3.2 配置环境变量
+### 3.3 配置环境变量
 
 复制 `.env.example` 后按需设置：
 
@@ -81,16 +94,16 @@ APP_TRANSCRIBE_MODE=mock
 APP_TRANSCRIBE_MODE=local
 ```
 
-### 3.3 启动服务
+### 3.4 启动服务
 
 ```bash
 uvicorn app.main:app --reload --app-dir .
 ```
 
-Windows PowerShell：
+Windows PowerShell 推荐：
 
 ```powershell
-uvicorn app.main:app --reload --app-dir .
+.\start.ps1
 ```
 
 ---

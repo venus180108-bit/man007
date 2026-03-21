@@ -36,9 +36,23 @@ class EditorAgent(BaseAgent):
             )
             subtitle_path.write_text(subtitle_content, encoding="utf-8")
             meta = {"title": clip.get("title"), "start": clip.get("start"), "end": clip.get("end")}
+            final_video_path = video_path
+            if context.settings.burn_subtitles:
+                burned_path = project_dir / "clips" / f"{clip_name}.burned.mp4"
+                final_video_path = Path(
+                    context.services["ffmpeg"].burn_subtitles(video_path, subtitle_path, burned_path)
+                )
+                context.store.register_artifact(project_id, "clip_burned_video", str(final_video_path), meta)
             context.store.register_artifact(project_id, "clip_video", str(video_path), meta)
             context.store.register_artifact(project_id, "clip_subtitle", str(subtitle_path), meta)
-            outputs.append({"video_path": str(video_path), "subtitle_path": str(subtitle_path), **meta})
+            outputs.append(
+                {
+                    "video_path": str(video_path),
+                    "final_video_path": str(final_video_path),
+                    "subtitle_path": str(subtitle_path),
+                    **meta,
+                }
+            )
 
         manifest_path = project_dir / "clips" / "clips_manifest.json"
         manifest_path.write_text(json.dumps(outputs, ensure_ascii=False, indent=2), encoding="utf-8")

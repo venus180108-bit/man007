@@ -77,6 +77,29 @@ class FFmpegService:
         self._run(cmd)
         return str(output)
 
+    def burn_subtitles(self, video_path: str | Path, subtitle_path: str | Path, output_path: str | Path) -> str:
+        output = Path(output_path)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        subtitle_filter_path = str(Path(subtitle_path).resolve()).replace('\\', '/').replace(':', '\\:')
+        self._run(
+            [
+                self.ffmpeg_bin,
+                "-y",
+                "-i",
+                str(video_path),
+                "-vf",
+                f"subtitles='{subtitle_filter_path}'",
+                "-c:v",
+                "libx264",
+                "-preset",
+                "veryfast",
+                "-c:a",
+                "copy",
+                str(output),
+            ]
+        )
+        return str(output)
+
     def duration_seconds(self, media_path: str | Path) -> float:
         metadata = self.probe(media_path)
         fmt = metadata.get("format", {})

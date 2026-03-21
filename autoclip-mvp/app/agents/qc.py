@@ -17,7 +17,7 @@ class QCAgent(BaseAgent):
         report = {"ok": True, "issues": [], "clips": []}
 
         for item in manifest:
-            clip_path = Path(item["video_path"])
+            clip_path = Path(item.get("final_video_path") or item["video_path"])
             subtitle_path = Path(item["subtitle_path"])
             issues = []
             if not clip_path.exists():

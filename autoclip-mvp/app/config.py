@@ -5,6 +5,19 @@ from dataclasses import dataclass
 from pathlib import Path
 
 
+def load_env_file(env_path: Path) -> None:
+    if not env_path.exists():
+        return
+    for raw_line in env_path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        key = key.strip()
+        value = value.strip().strip('"').strip("'")
+        os.environ[key] = value
+
+
 @dataclass(slots=True)
 class Settings:
     app_host: str = "0.0.0.0"
@@ -23,10 +36,13 @@ class Settings:
     llm_model: str = "gpt-4.1-mini"
     default_clip_count: int = 3
     default_clip_seconds: int = 60
+    burn_subtitles: bool = False
+    comfyui_poll_seconds: int = 20
 
     @classmethod
     def from_env(cls) -> "Settings":
         base_dir = Path(__file__).resolve().parents[1]
+        load_env_file(base_dir / ".env")
         data_dir = Path(os.getenv("APP_DATA_DIR", base_dir / "data"))
         temp_dir = Path(os.getenv("APP_TEMP_DIR", base_dir / "tmp"))
         return cls(
@@ -46,6 +62,8 @@ class Settings:
             llm_model=os.getenv("APP_LLM_MODEL", "gpt-4.1-mini"),
             default_clip_count=int(os.getenv("APP_DEFAULT_CLIP_COUNT", "3")),
             default_clip_seconds=int(os.getenv("APP_DEFAULT_CLIP_SECONDS", "60")),
+            burn_subtitles=os.getenv("APP_BURN_SUBTITLES", "false").lower() in {"1", "true", "yes", "on"},
+            comfyui_poll_seconds=int(os.getenv("APP_COMFYUI_POLL_SECONDS", "20")),
         )
 
     @property
