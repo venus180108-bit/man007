@@ -55,6 +55,7 @@ Project Artifacts + Task State
 ### ExportAgent
 - 把成片、字幕、标题、描述、hashtags 打包到 `publish/`
 - 同时按平台复制一份到 `publish/<platform>/`
+- 为每个平台生成 `platform_title.txt` / `platform_description.txt` / `platform_variant.json`
 - 输出 `export_manifest.json`
 
 ## 为什么这样拆

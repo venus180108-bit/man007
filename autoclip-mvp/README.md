@@ -53,6 +53,8 @@
 - `publish/clip_01/*`
 - `publish/<platform>/clip_01/*`
 - `reports/qc_report.json`
+- `data/watcher-state.json`
+- `D:\视频\processed\*`（watcher 自动归档）
 
 ---
 
@@ -188,12 +190,11 @@ curl http://127.0.0.1:8000/api/tasks/<task_id>
 ## 7. 适合下一步继续加的能力
 
 ### 很适合马上加
-- clip burn-in 字幕
 - 人脸跟踪/主体自动裁切
 - B-roll 生成与插入
-- 发布文案生成
-- 多平台导出模板
 - Web 前端管理台
+- ComfyUI 成品封面回收
+- 真正的平台发布接口接入
 
 ### 再下一步
 - Redis / Celery 真异步队列

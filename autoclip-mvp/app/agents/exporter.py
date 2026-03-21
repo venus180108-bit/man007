@@ -10,6 +10,33 @@ from .base import AgentContext, BaseAgent
 class ExportAgent(BaseAgent):
     name = "export"
 
+    def _platform_variant(self, platform: str, metadata: dict) -> dict:
+        titles = metadata.get("title_options", []) or [metadata.get("title", "")]
+        description = metadata.get("description", "")
+        hashtags = metadata.get("hashtags", [])
+        cover_text = metadata.get("cover_text", "")
+
+        if platform == "douyin":
+            title = titles[0]
+            desc = f"{description}\n\n{' '.join(hashtags[:5])}".strip()
+        elif platform == "xiaohongshu":
+            title = titles[min(1, len(titles) - 1)]
+            desc = f"{title}\n\n{description}\n\n{' '.join(hashtags[:8])}".strip()
+        elif platform == "wechat_video":
+            title = titles[0]
+            desc = description
+        else:
+            title = titles[0]
+            desc = description
+
+        return {
+            "platform": platform,
+            "title": title,
+            "description": desc,
+            "hashtags": hashtags,
+            "cover_text": cover_text,
+        }
+
     def run(self, context: AgentContext) -> dict:
         project_id = context.project["id"]
         project_dir = context.store.project_dir(project_id)
@@ -73,6 +100,13 @@ class ExportAgent(BaseAgent):
                 if platform_clip_dir.exists():
                     shutil.rmtree(platform_clip_dir)
                 shutil.copytree(item["dir"], platform_clip_dir)
+
+                base_meta = json.loads((platform_clip_dir / "metadata.json").read_text(encoding="utf-8"))
+                variant = self._platform_variant(platform, base_meta)
+                (platform_clip_dir / "platform_variant.json").write_text(json.dumps(variant, ensure_ascii=False, indent=2), encoding="utf-8")
+                (platform_clip_dir / "platform_title.txt").write_text(variant["title"], encoding="utf-8")
+                (platform_clip_dir / "platform_description.txt").write_text(variant["description"], encoding="utf-8")
+                (platform_clip_dir / "platform_hashtags.txt").write_text(" ".join(variant["hashtags"]), encoding="utf-8")
 
         manifest_path = publish_dir / "export_manifest.json"
         manifest_path.write_text(json.dumps({"clips": exported}, ensure_ascii=False, indent=2), encoding="utf-8")

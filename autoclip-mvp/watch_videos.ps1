@@ -7,7 +7,9 @@ param(
   [int]$ClipSeconds = 60,
   [bool]$Vertical = $true,
   [string]$ClipStyle = 'talking-head',
-  [string]$TargetPlatforms = 'douyin,xiaohongshu,wechat_video'
+  [string]$TargetPlatforms = 'douyin,xiaohongshu,wechat_video',
+  [bool]$ArchiveAfterSuccess = $true,
+  [bool]$MoveFailedToFailedDir = $false
 )
 
 $ErrorActionPreference = 'Stop'
@@ -18,8 +20,14 @@ $stateDir = Join-Path $scriptDir 'data'
 $statePath = Join-Path $stateDir 'watcher-state.json'
 $logPath = Join-Path $stateDir 'watcher.log'
 $pythonExe = Join-Path $scriptDir '.venv\Scripts\python.exe'
+$processedDir = Join-Path $WatchDir 'processed'
+$failedDir = Join-Path $WatchDir 'failed'
 
 New-Item -ItemType Directory -Force -Path $stateDir | Out-Null
+if (Test-Path $WatchDir) {
+  New-Item -ItemType Directory -Force -Path $processedDir | Out-Null
+  New-Item -ItemType Directory -Force -Path $failedDir | Out-Null
+}
 
 function Write-Log([string]$message) {
   $line = "[$((Get-Date).ToString('yyyy-MM-dd HH:mm:ss'))] $message"
@@ -109,6 +117,32 @@ function Get-Task([string]$taskId) {
   return Invoke-RestMethod -Uri "$ApiBase/api/tasks/$taskId" -Method Get
 }
 
+function Get-ArchiveDestination([string]$sourcePath, [string]$targetDir) {
+  $name = [System.IO.Path]::GetFileNameWithoutExtension($sourcePath)
+  $ext = [System.IO.Path]::GetExtension($sourcePath)
+  $candidate = Join-Path $targetDir ([System.IO.Path]::GetFileName($sourcePath))
+  $index = 1
+  while (Test-Path $candidate) {
+    $candidate = Join-Path $targetDir ("{0}_{1}{2}" -f $name, $index, $ext)
+    $index += 1
+  }
+  return $candidate
+}
+
+function Archive-SourceFile([string]$sourcePath, [bool]$success) {
+  if (-not (Test-Path $sourcePath)) { return $sourcePath }
+  if ($success -and -not $ArchiveAfterSuccess) { return $sourcePath }
+  if ((-not $success) -and (-not $MoveFailedToFailedDir)) { return $sourcePath }
+
+  $targetRoot = if ($success) { $processedDir } else { $failedDir }
+  if (-not (Test-Path $targetRoot)) {
+    New-Item -ItemType Directory -Force -Path $targetRoot | Out-Null
+  }
+  $destination = Get-ArchiveDestination -sourcePath $sourcePath -targetDir $targetRoot
+  Move-Item -LiteralPath $sourcePath -Destination $destination
+  return $destination
+}
+
 function Get-VideoFiles {
   if (-not (Test-Path $WatchDir)) { return @() }
   return Get-ChildItem $WatchDir -File | Where-Object { $_.Extension -match '^(?i)\.(mp4|mov|mkv|avi|m4v)$' } | Sort-Object LastWriteTime
@@ -147,15 +181,18 @@ while ((Get-Date) -lt $deadline) {
         $taskState = Get-Task -taskId $task.id
       } while ($taskState.status -eq 'queued' -or $taskState.status -eq 'running')
 
+      $success = [string]$taskState.status -eq 'completed'
+      $archivedPath = Archive-SourceFile -sourcePath $file.FullName -success:$success
       $state.processed[$key] = @{
         fingerprint = $fingerprint
         status = [string]$taskState.status
         project_id = $project.id
         task_id = $task.id
         updated_at = (Get-Date).ToString('s')
+        archived_path = $archivedPath
       }
       Save-State $state
-      Write-Log "Finished: $($file.Name) status=$($taskState.status) task=$($task.id)"
+      Write-Log "Finished: $($file.Name) status=$($taskState.status) task=$($task.id) archived=$archivedPath"
     }
   } catch {
     Write-Log "Watcher error: $($_.Exception.Message)"
