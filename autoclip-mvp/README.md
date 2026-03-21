@@ -29,10 +29,11 @@
 - `StoryAgent`：调用云 API 做内容理解（无 key 时自动 fallback）
 - `ClipPlannerAgent`：生成 clip plan
 - `EditorAgent`：调用 FFmpeg 裁切短视频片段 + 对应字幕
-- `VisualAgent`：给 ComfyUI 提交封面任务 / 生成封面提示词
+- `VisualAgent`：给 ComfyUI 提交封面任务、轮询结果并回收封面图片
 - `MetadataAgent`：自动生成标题候选、描述、hashtags、封面文案
 - `QCAgent`：检查视频与字幕产物是否完整
-- `ExportAgent`：自动整理发布目录，按 clip 和平台打包成片、字幕、标题和描述
+- `ExportAgent`：自动整理发布目录，按 clip 和平台打包成片、字幕、标题、描述和封面
+- `ReportAgent`：自动生成项目总览报告，汇总 clip、封面、QC、发布目录
 
 ---
 
@@ -49,10 +50,13 @@
 - `clips/clip_01.srt`
 - `clips/clips_manifest.json`
 - `visuals/cover_jobs.json`
+- `visuals/cover_01.png`
 - `artifacts/publish_package.json`
 - `publish/clip_01/*`
 - `publish/<platform>/clip_01/*`
 - `reports/qc_report.json`
+- `reports/project_summary.json`
+- `reports/project_summary.md`
 - `data/watcher-state.json`
 - `data/video-index.json`
 - `D:\视频\processed\*`（watcher 自动归档）
@@ -167,9 +171,9 @@ curl http://127.0.0.1:8000/api/tasks/<task_id>
 - 先让云端模型给出封面 `positive_prompt` / `negative_prompt`
 - 再把 prompt 填充进 ComfyUI workflow
 - 调用 `/prompt` 提交任务
-- 返回值记录在 `visuals/cover_jobs.json`
-
-> 第一版没有强行做“等待图片生成完成 + 回收图片路径”，因为不同 ComfyUI 环境的保存路径差异比较大。下一版可以加 `/history/{prompt_id}` 轮询回收结果。
+- 用 `/history/{prompt_id}` 轮询结果
+- 再通过 `/view` 把图片回收到本项目的 `visuals/cover_01.png`
+- 最终随发布目录一起导出
 
 ---
 

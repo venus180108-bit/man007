@@ -38,6 +38,7 @@ class Settings:
     default_clip_seconds: int = 60
     burn_subtitles: bool = False
     comfyui_poll_seconds: int = 20
+    comfyui_poll_attempts: int = 6
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -64,6 +65,7 @@ class Settings:
             default_clip_seconds=int(os.getenv("APP_DEFAULT_CLIP_SECONDS", "60")),
             burn_subtitles=os.getenv("APP_BURN_SUBTITLES", "false").lower() in {"1", "true", "yes", "on"},
             comfyui_poll_seconds=int(os.getenv("APP_COMFYUI_POLL_SECONDS", "20")),
+            comfyui_poll_attempts=int(os.getenv("APP_COMFYUI_POLL_ATTEMPTS", "6")),
         )
 
     @property

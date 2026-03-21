@@ -43,12 +43,15 @@ class ExportAgent(BaseAgent):
         clip_manifest = json.loads((project_dir / "clips" / "clips_manifest.json").read_text(encoding="utf-8"))
         publish_package = json.loads((project_dir / "artifacts" / "publish_package.json").read_text(encoding="utf-8"))
         qc_report = json.loads((project_dir / "reports" / "qc_report.json").read_text(encoding="utf-8"))
+        cover_jobs_path = project_dir / "visuals" / "cover_jobs.json"
+        cover_jobs = json.loads(cover_jobs_path.read_text(encoding="utf-8")) if cover_jobs_path.exists() else []
 
         publish_dir = project_dir / "publish"
         publish_dir.mkdir(parents=True, exist_ok=True)
 
         exported = []
         clip_meta_by_index = {item.get("clip_index"): item for item in publish_package.get("clips", [])}
+        cover_by_index = {item.get("clip_index"): item for item in cover_jobs}
 
         summary_lines = [f"# {context.project['title']}", "", "## Exported assets", ""]
 
@@ -64,6 +67,13 @@ class ExportAgent(BaseAgent):
             shutil.copy2(source_video, dest_video)
             shutil.copy2(source_subtitle, dest_subtitle)
 
+            cover_job = cover_by_index.get(index, {})
+            local_cover_path = cover_job.get("local_cover_path")
+            cover_filename = None
+            if local_cover_path and Path(local_cover_path).exists():
+                cover_filename = Path(local_cover_path).name
+                shutil.copy2(local_cover_path, clip_dir / cover_filename)
+
             metadata = {
                 "clip_index": index,
                 "title": clip.get("title"),
@@ -74,6 +84,7 @@ class ExportAgent(BaseAgent):
                 "description": clip_publish.get("description", ""),
                 "hashtags": clip_publish.get("hashtags", []),
                 "cover_text": clip_publish.get("cover_text", ""),
+                "cover_image": cover_filename,
             }
             (clip_dir / "metadata.json").write_text(json.dumps(metadata, ensure_ascii=False, indent=2), encoding="utf-8")
             (clip_dir / "description.txt").write_text(metadata["description"], encoding="utf-8")

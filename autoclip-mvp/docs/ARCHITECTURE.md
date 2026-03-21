@@ -9,7 +9,7 @@ API / Scheduler
     ↓
 Pipeline Orchestrator
     ↓
-[Ingest] -> [Transcript] -> [Story] -> [Planner] -> [Editor] -> [Visual] -> [Metadata] -> [QC] -> [Export]
+[Ingest] -> [Transcript] -> [Story] -> [Planner] -> [Editor] -> [Visual] -> [Metadata] -> [QC] -> [Export] -> [Report]
     ↓
 Project Artifacts + Task State
 ```
@@ -53,10 +53,14 @@ Project Artifacts + Task State
 - 输出 `qc_report.json`
 
 ### ExportAgent
-- 把成片、字幕、标题、描述、hashtags 打包到 `publish/`
+- 把成片、字幕、标题、描述、hashtags、封面打包到 `publish/`
 - 同时按平台复制一份到 `publish/<platform>/`
 - 为每个平台生成 `platform_title.txt` / `platform_description.txt` / `platform_variant.json`
 - 输出 `export_manifest.json`
+
+### ReportAgent
+- 汇总项目级别的 clips、封面、QC、发布目录信息
+- 输出 `project_summary.json` 与 `project_summary.md`
 
 ## 为什么这样拆
 

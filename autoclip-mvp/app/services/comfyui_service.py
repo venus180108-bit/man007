@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import random
+import time
 from pathlib import Path
 from typing import Any
 
@@ -53,6 +54,26 @@ class ComfyUIService:
                 for image in node_output.get("images", []):
                     results.append({"node_id": node_id, **image})
         return results
+
+    def wait_for_outputs(self, prompt_id: str, attempts: int = 6, delay_seconds: int = 20) -> list[dict[str, Any]]:
+        for index in range(max(1, attempts)):
+            history = self.fetch_history(prompt_id)
+            outputs = self.extract_output_files(history)
+            if outputs:
+                return outputs
+            if index < attempts - 1:
+                time.sleep(max(1, delay_seconds))
+        return []
+
+    def download_image(self, image: dict[str, Any]) -> bytes:
+        params = {
+            "filename": image.get("filename", ""),
+            "subfolder": image.get("subfolder", ""),
+            "type": image.get("type", "output"),
+        }
+        response = requests.get(f"{self.base_url}/view", params=params, timeout=60)
+        response.raise_for_status()
+        return response.content
 
     def _replace(self, value: Any, variables: dict[str, Any]) -> Any:
         if isinstance(value, dict):
