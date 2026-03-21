@@ -14,3 +14,4 @@
 ## Working Style
 - Proactive AI news updates are welcome.
 - For now, the main standing task is delivering the latest AI news updates.
+- User wants context length managed proactively: check status when useful, suggest optimization when context exceeds ~50%, use compacting when needed, and prefer fresh conversations for new tasks.
