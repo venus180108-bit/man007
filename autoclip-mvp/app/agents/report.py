@@ -21,7 +21,7 @@ class ReportAgent(BaseAgent):
 
         generated_covers = sum(1 for item in cover_jobs if item.get("local_cover_path"))
         failed_covers = sum(1 for item in cover_jobs if item.get("error"))
-        passed_qc = sum(1 for item in qc_report.get("clips", []) if item.get("status") == "ok")
+        passed_qc = sum(1 for item in qc_report.get("clips", []) if not item.get("issues"))
 
         summary = {
             "project_id": project_id,
@@ -67,4 +67,4 @@ class ReportAgent(BaseAgent):
         md_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
         context.store.register_artifact(project_id, "project_summary_json", str(json_path))
         context.store.register_artifact(project_id, "project_summary_md", str(md_path))
-        return {"summary_path": str(json_path), "report_markdown": str(md_path), "clips_exported": summary['clips_exported']}
+        return {"summary_path": str(json_path), "report_markdown": str(md_path), "clips_exported": summary["clips_exported"]}

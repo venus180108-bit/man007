@@ -103,6 +103,34 @@ class LLMService:
             return response
         return self._fallback_publish_package(project_title, story, clips, target_platforms)
 
+    def _normalize_message_content(self, content: Any) -> str | None:
+        if isinstance(content, str):
+            text = content.strip()
+        elif isinstance(content, list):
+            parts: list[str] = []
+            for item in content:
+                if isinstance(item, str):
+                    parts.append(item)
+                    continue
+                if not isinstance(item, dict):
+                    continue
+                text_value = item.get("text") or item.get("content")
+                if isinstance(text_value, str) and text_value.strip():
+                    parts.append(text_value.strip())
+            text = "\n".join(parts).strip()
+        else:
+            return None
+
+        if not text:
+            return None
+
+        if text.startswith("```"):
+            lines = text.splitlines()
+            if len(lines) >= 3:
+                text = "\n".join(lines[1:-1]).strip()
+
+        return text or None
+
     def _chat_json(self, system_prompt: str, payload: dict[str, Any]) -> dict[str, Any] | None:
         try:
             response = requests.post(
@@ -124,7 +152,10 @@ class LLMService:
             )
             response.raise_for_status()
             data = response.json()
-            content = data["choices"][0]["message"]["content"]
+            message = data["choices"][0]["message"]
+            content = self._normalize_message_content(message.get("content"))
+            if not content:
+                return None
             return json.loads(content)
         except Exception:
             return None
@@ -190,7 +221,6 @@ class LLMService:
         clips: list[dict[str, Any]],
         target_platforms: list[str],
     ) -> dict[str, Any]:
-        hooks = story.get("hooks") or ["先给结论，再展开过程。"]
         summary = story.get("summary") or project_title
         package = []
         for index, clip in enumerate(clips, start=1):

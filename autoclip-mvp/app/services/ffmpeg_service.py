@@ -27,7 +27,15 @@ class FFmpegService:
                 str(media_path),
             ]
         )
-        return json.loads(result.stdout)
+        payload = result.stdout or ""
+        if not payload.strip():
+            stderr = (result.stderr or "").strip()
+            raise RuntimeError(f"ffprobe returned empty output for {media_path}. {stderr}".strip())
+        try:
+            return json.loads(payload)
+        except json.JSONDecodeError as exc:
+            preview = payload[:500]
+            raise RuntimeError(f"ffprobe returned invalid JSON for {media_path}: {preview}") from exc
 
     def extract_audio(self, video_path: str | Path, output_audio_path: str | Path) -> str:
         output_path = Path(output_audio_path)
