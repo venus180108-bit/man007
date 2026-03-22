@@ -1,17 +1,40 @@
 # MEMORY.md
 
-## User Profile
-- User name: Renato Marques
-- Preferred form of address: 超哥
-- Timezone: Asia/Shanghai (北京时间)
-- Preferred language: 中文
-- Role: AI 人工智能架构师，公司 CEO
+## 用户画像
+- 用户姓名：Renato Marques
+- 偏好称呼：超哥
+- 时区：Asia/Shanghai（北京时间）
+- 语言偏好：中文优先
+- 身份：AI 人工智能架构师、公司 CEO
 
-## Preferences
-- Wants the assistant to provide the latest AI news.
-- Preferred cadence for AI news updates: every day at 08:00 and 20:00 Beijing time.
+## 长期偏好与协作方式
+- 需要每天 08:00 和 20:00（北京时间）收到最新 AI 新闻；主动推送是被欢迎的。
+- 偏好“先落地、再抽象”，重视学习后的执行闭环，不喜欢只停留在方案讨论。
+- 希望把高质量思维框架、决策模板、复盘模板、SOP 固化进文件与默认工作流。
+- 希望按“CEO operating system / CEO 技能”方式协作：先明确目标、约束、优先级、执行计划，再做复盘与委派。
+- 希望主动管理上下文：需要时查看 `/status`；上下文占用超过约 50% 要主动提醒优化；必要时建议 `/compact`；任务结束后优先建议 `/new` 开新对话。
+- 处理问题遵循 Failure Ladder：先自救，再换策略，最后才最小化升级求助。
 
-## Working Style
-- Proactive AI news updates are welcome.
-- For now, the main standing task is delivering the latest AI news updates.
-- User wants context length managed proactively: check status when useful, suggest optimization when context exceeds ~50%, use compacting when needed, and prefer fresh conversations for new tasks.
+## 持续性职责
+- 持续维护 Jarvis 记忆体系：
+  - Micro-Sync：每 3 小时
+  - Daily Sync：每日 23:00 写入 `memory/YYYY-MM-DD.md`
+  - Weekly Compound：定期蒸馏并更新 `MEMORY.md`
+- 记忆文件需保留 git 级别备份；区分私有 agent memory 与可共享的 `shared-memory.md`（用于公开决策 / 配置）；记忆系统应包含自监控 / 自修复 / 优化 / 学习机制。
+- 主要长期外部交付之一：稳定提供 AI 新闻更新。
+- 主要长期项目之一：推进“视频自动化剪辑 + 社交增长”体系，并逐步做成可复用工作系统。
+
+## 内容与增长系统默认设定
+- 长期执行方法：Ralph Loop（外部强制循环 + 客观验证 + 失败反馈 + 自引用迭代）。
+- 视频闭环固定为：选题 → 脚本 → 素材 → 混剪 → 导出 → 标题/描述 → 发布 → 复盘。
+- 平台优先级：内容发布以抖音 / 小红书 / 视频号为主；私域承接以微信为主。
+- 默认视频生产方案：AI 新闻网页 + 官方截图 / 录屏 + 可商用授权素材；剪映 / CapCut；B 混剪优先；先半自动审核发布。
+- 社交增长走合规路线：不做批量骚扰、伪装真人深聊、违规加好友。
+- 当前内容增长 30 天目标区间：内容触达 1 万-10 万、有效互动 500-1000、微信沉淀 100-300、深度交流 30-50、成交/合作 10-20。
+
+## 自动剪辑 / 聊天自动化偏好
+- 自动剪辑方向已明确为多智能体协作系统；架构偏好是 **ComfyUI 本地模型 + 云端 API 混合**。
+- 自动剪辑 MVP 默认从“口播 / 资讯类自动切条”开始，先追求稳定出片，再考虑更重的全自动分发。
+- 已授权对 `D:\视频` 中的新视频进行持续自动剪辑，无需每次再次确认。
+- 默认剪辑参数：切 3 条、每条 60 秒、竖屏、带字幕；若原视频过短，可自动降级为更少条数。
+- 对微信聊天自动化的长期偏好：个人微信优先“AI 生成建议回复 + 人工确认发送”的半自动方案；若追求稳定、合规、可规模化，优先考虑企业微信。

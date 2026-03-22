@@ -56,7 +56,11 @@ class ReportAgent(BaseAgent):
         ]
         for item in export_manifest.get("clips", []):
             clip_dir = item.get("dir", "")
-            cover_files = [p.name for p in Path(clip_dir).glob("cover_*.*")]
+            cover_files = [
+                p.name
+                for p in Path(clip_dir).glob("cover_*.*")
+                if p.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp"}
+            ]
             lines.append(
                 f"- clip_{int(item.get('clip_index', 0)):02d}: video={Path(item.get('video', '')).name}, subtitle={Path(item.get('subtitle', '')).name}, cover={', '.join(cover_files) or 'none'}"
             )

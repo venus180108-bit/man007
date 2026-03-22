@@ -37,6 +37,25 @@ class ExportAgent(BaseAgent):
             "cover_text": cover_text,
         }
 
+    def _resolve_project_path(self, project_dir: Path, raw_path: str | None) -> Path | None:
+        if not raw_path:
+            return None
+        candidate = Path(raw_path)
+        if candidate.is_absolute():
+            return candidate
+        if candidate.exists():
+            return candidate
+        project_name = project_dir.name
+        parts = candidate.parts
+        if project_name in parts:
+            index = parts.index(project_name)
+            trimmed = Path(*parts[index + 1 :])
+            nested_candidate = project_dir / trimmed
+            if nested_candidate.exists():
+                return nested_candidate
+        nested_candidate = project_dir / candidate
+        return nested_candidate
+
     def run(self, context: AgentContext) -> dict:
         project_id = context.project["id"]
         project_dir = context.store.project_dir(project_id)
@@ -60,18 +79,23 @@ class ExportAgent(BaseAgent):
             clip_dir = publish_dir / f"clip_{index:02d}"
             clip_dir.mkdir(parents=True, exist_ok=True)
 
-            source_video = project_dir / clip["final_video_path"]
-            source_subtitle = project_dir / clip["subtitle_path"]
+            source_video = self._resolve_project_path(project_dir, clip.get("final_video_path") or clip.get("video_path"))
+            source_subtitle = self._resolve_project_path(project_dir, clip.get("subtitle_path"))
+            if source_video is None or not source_video.exists():
+                raise FileNotFoundError(f"Clip video not found for export: {clip.get('final_video_path') or clip.get('video_path')}")
+            if source_subtitle is None or not source_subtitle.exists():
+                raise FileNotFoundError(f"Clip subtitle not found for export: {clip.get('subtitle_path')}")
+
             dest_video = clip_dir / source_video.name
             dest_subtitle = clip_dir / source_subtitle.name
             shutil.copy2(source_video, dest_video)
             shutil.copy2(source_subtitle, dest_subtitle)
 
             cover_job = cover_by_index.get(index, {})
-            local_cover_path = cover_job.get("local_cover_path")
+            local_cover_path = self._resolve_project_path(project_dir, cover_job.get("local_cover_path"))
             cover_filename = None
-            if local_cover_path and Path(local_cover_path).exists():
-                cover_filename = Path(local_cover_path).name
+            if local_cover_path and local_cover_path.exists():
+                cover_filename = local_cover_path.name
                 shutil.copy2(local_cover_path, clip_dir / cover_filename)
 
             metadata = {
